@@ -1,56 +1,34 @@
-#!/usr/bin/env python3
-"""Exercise real source identity, version/help and unlicensed CBC backends."""
+"""Require an observed native classification from each selected AC on the synthetic archive."""
+import csv
 import json
-import os
 from pathlib import Path
 import sys
 
-from ascompare.concordance_import import _probe_json, _verify_ac_runtime
-from ascompare.versions import load_lock, verify_runtime
-from configure_runtime import CNVKIT_VERSIONS, configure_manifest
+from ascompare.cohort import ac_panel
 
 
-def main():
-    lock = load_lock()
-    prepared = json.loads(Path(sys.argv[1]).read_text())
-    panel = {entry['id']: entry for entry in lock['versions'] if entry.get('suite')}
-    venvs = Path('/opt/concordance-venvs')
-    base = {'mode': 'results_only', 'samples': [{'source_version': lock['reference_version']}]}
-    env = dict(os.environ)
-    for name in ('MOSEKLM_LICENSE_FILE', 'GRB_LICENSE_FILE'):
-        env.pop(name, None)
-    manifest, _ = configure_manifest(base, prepared, lock, venvs)
-    for runtime in manifest['runtimes']:
-        entry = panel[runtime['id']]
-        result = _verify_ac_runtime(runtime, entry, env)
-        if entry.get('bfb'):
-            backend = _probe_json(result['bfb_probe']['stdout'])['selected_backend']
-            if backend.lower() != 'cbc':
-                raise RuntimeError(f'Unexpected default BFB backend for {runtime["id"]}: {backend}')
-        print(f'{runtime["id"]}: AC source/launch verified', flush=True)
-    base['mode'] = 'with_bam'
-    configured, _ = configure_manifest(base, prepared, lock, venvs)
-    cnv_versions = {row['version'] for row in configured['cnvkit_runtimes']}
-    if cnv_versions != set(CNVKIT_VERSIONS):
-        raise RuntimeError('The local comparator is missing a bundled CNVkit runtime')
-    if any(row['cnvkit_version'] == '0.9.14' for row in configured['runtimes']):
-        raise RuntimeError('The optional comparator replaced a native Suite CNVkit recipe')
-    custom = {'version': '0.9.14', 'python': '/custom/python', 'script': '/custom/cnvkit.py',
-              'env': {'PROFILE': 'custom'}}
-    custom_base = {**base, 'cnvkit_runtimes': [custom]}
-    retained, warnings = configure_manifest(custom_base, prepared, lock, venvs)
-    if retained['cnvkit_runtimes'][0] != custom or custom_base['cnvkit_runtimes'] != [custom]:
-        raise RuntimeError('CNVkit registry configuration changed a user-provided runtime')
-    if not any('existing CNVkit 0.9.14' in message for message in warnings):
-        raise RuntimeError('Custom comparator runtime was kept without reporting it')
-    print('CNVkit registry: three bundled versions, native Suite mappings and custom entries verified', flush=True)
-    reference, _ = configure_manifest(base, prepared, lock, venvs, [lock['reference_version']])
-    runtime = reference['runtimes'][0]
-    result = verify_runtime(runtime, panel[lock['reference_version']], env)
-    if not result['ready']:
-        raise RuntimeError('; '.join(result['diagnostics']))
-    print(f'{runtime["id"]}: AA source/launch verified without commercial solvers', flush=True)
+def verify(output):
+    records = json.loads((output / 'cohort_records.json').read_text())
+    versions = set(ac_panel())
+    if {r['ac_id'] for r in records} != versions or len(records) != len(versions):
+        raise ValueError('Incomplete synthetic AC panel')
+    identities = {r['aa_identity'] for r in records}
+    if len(identities) != 1 or not all(identities):
+        raise ValueError('AC versions did not receive the same reconstruction')
+    for r in records:
+        if (r['status'] != 'ok' or not r['ac_executed'] or not r['ac_runtime_verified']
+                or r['cache_hit'] or not r['amplicons']):
+            raise ValueError(f"AC {r['ac_id']} did not produce a verified classification: {r['status']}")
+    for name in ('cohort_report.html', 'cohort_report.md', 'cohort_concordance.tsv',
+                 'unified_amplicon_calls.tsv', 'classification_runs.tsv'):
+        if not (output / name).stat().st_size:
+            raise ValueError(f'Missing or empty {name}')
+    with (output / 'unified_amplicon_calls.tsv').open(newline='') as fh:
+        rows = list(csv.DictReader(fh, delimiter='\t'))
+    if not rows or {r['ac_id'] for r in rows} != {'2.0.1'}:
+        raise ValueError('Unified output does not use AC 2.0.1')
+    print(f'{len(records)} official AC runtimes classified the same synthetic AA input. Reference: AC 2.0.1.')
 
 
 if __name__ == '__main__':
-    main()
+    verify(Path(sys.argv[1]))

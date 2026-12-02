@@ -3,8 +3,12 @@
 !LICENSE
 !THIRD_PARTY.md
 !concordance-source.lock.json
-!requirements/
-!requirements/*.txt
 !scripts/
-!scripts/*.py
-!scripts/*.sh
+!scripts/bootstrap.py
+!scripts/source_lock.py
+!scripts/cohort_runtime.py
+!scripts/record_image.py
+!scripts/entrypoint.sh
+!scripts/smoke.sh
+!scripts/smoke_components.py
+!scripts/synthetic_archive.py

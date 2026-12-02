@@ -26,7 +26,7 @@ def commit_id(value):
 
 def load_lock():
     lock = json.loads(SOURCE_LOCK.read_text())
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', lock['version']) or not lock['files']:
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:\.dev[0-9]+)?', lock['version']) or not lock['files']:
         raise ValueError('Invalid Concordance source lock')
     for path, digest in lock['files'].items():
         if ('\\' in path or any(part in ('', '.', '..') for part in path.split('/'))

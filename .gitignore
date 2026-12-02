@@ -19,3 +19,12 @@ config/
 *.tar
 *.tar.gz
 *.zip
+
+# Local cohort inputs, public source caches, and generated reports
+data/
+cache-*/
+sources-*/
+references/
+reports/
+*.local.tsv
+*.local.json

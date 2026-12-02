@@ -1,5 +1,12 @@
 # Validation status
 
+## Concordance 0.6.0.dev0
+
+The recipe uses the published Linux amd64 dependency image with digest `sha256:acc17e34d54b55c590dcc4327c7afd826481606464eea0303d71138c9696311d` and a new, complete SHA-256 inventory for [main-program commit 0062acb](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance/commit/0062acbdc607ffeece673fe55b269b1093d16a92). The AC runtime selector keeps BFBArchitect 1.0.1 and 1.0.2 isolated. The Concordance version and dependency freezes are available in the image inventory.
+
+The container workflow verifies the official GitHub source archives, then uses the offline container to classify an artificial AA reconstruction with all nine pinned AC releases. It checks source identity, all nine classification statuses, the fixed-reference output and report replay. The fixture uses mock reference resources. Hosted build and publication status are available in [GitHub Actions](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance-Environments/actions/workflows/environment.yml).
+
+
 ## AmpliconSuite Cross-Version Concordance 0.4.3
 
 The Dockerfile pins program revision `daf6144065ae649054fe9176ca6a685e765e0893`. All 127 files in the published GitHub archive were verified against the source lock. The Linux amd64 build uses the established upstream component environments. Its smoke suite includes component cache and stage timing tests. The Linux amd64 build, synthetic component tests and image publication passed. Both public tags `0.4.3` and `0.4.3-b52aa1b27a83` were retrieved anonymously and verified against manifest digest `sha256:acc17e34d54b55c590dcc4327c7afd826481606464eea0303d71138c9696311d`. [Linux build and publication](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance-Environments/actions/runs/44583227338)

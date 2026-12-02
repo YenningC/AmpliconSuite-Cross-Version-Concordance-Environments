@@ -1,25 +1,13 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim-bookworm@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4
+FROM ghcr.io/yenningc/ampliconsuite-cross-version-concordance-environments@sha256:acc17e34d54b55c590dcc4327c7afd826481606464eea0303d71138c9696311d
 
 ARG TARGETARCH
-ARG CONCORDANCE_COMMIT=daf6144065ae649054fe9176ca6a685e765e0893
-COPY requirements/ /opt/environment-requirements/
-RUN test "$TARGETARCH" = amd64 \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends samtools bedtools coinor-cbc libgomp1 r-base-core r-bioc-dnacopy \
-    && rm -rf /var/lib/apt/lists/*
-
-ENV PATH="/opt/concordance-venvs/concordance/bin:${PATH}" \
-    PYTHONDONTWRITEBYTECODE=1 \
-    MPLBACKEND=Agg \
-    OPENBLAS_NUM_THREADS=1 \
-    OMP_NUM_THREADS=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY concordance-source.lock.json /opt/concordance-source.lock.json
 COPY scripts/ /opt/environment-scripts/
-RUN CONCORDANCE_COMMIT="$CONCORDANCE_COMMIT" /usr/local/bin/python /opt/environment-scripts/build_runtime.py
 COPY LICENSE THIRD_PARTY.md /opt/environment-provenance/
-RUN chmod +x /opt/environment-scripts/entrypoint.sh /opt/environment-scripts/smoke.sh
+RUN test "$TARGETARCH" = amd64 \
+    && /usr/local/bin/python /opt/environment-scripts/record_image.py \
+    && chmod +x /opt/environment-scripts/entrypoint.sh /opt/environment-scripts/smoke.sh
 WORKDIR /work
 ENTRYPOINT ["/opt/environment-scripts/entrypoint.sh"]
 CMD ["help"]
