@@ -2,6 +2,12 @@
 
 ## Concordance 0.6.0.dev0
 
+The [Linux amd64 publication run](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance-Environments/actions/runs/46800070940) classified the same artificial archived AA reconstruction with all nine official AC releases in an offline container and checked report replay. The published tags `0.6.0.dev0` and `0.6.0.dev0-03592fbad062` both resolve to the following image, verified through the public registry.
+
+```text
+ghcr.io/yenningc/ampliconsuite-cross-version-concordance-environments@sha256:bb777991991590d259baee03b95812226a2ce000d47bf44e515a9bc955e8a592
+```
+
 The recipe uses the published Linux amd64 dependency image with digest `sha256:acc17e34d54b55c590dcc4327c7afd826481606464eea0303d71138c9696311d` and a new, complete SHA-256 inventory for [main-program commit 0062acb](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance/commit/0062acbdc607ffeece673fe55b269b1093d16a92). The AC runtime selector keeps BFBArchitect 1.0.1 and 1.0.2 isolated. The Concordance version and dependency freezes are available in the image inventory.
 
 The container workflow verifies the official GitHub source archives, then uses the offline container to classify an artificial AA reconstruction with all nine pinned AC releases. It checks source identity, all nine classification statuses, the fixed-reference output and report replay. The fixture uses mock reference resources. Hosted build and publication status are available in [GitHub Actions](https://github.com/YenningC/AmpliconSuite-Cross-Version-Concordance-Environments/actions/workflows/environment.yml).
